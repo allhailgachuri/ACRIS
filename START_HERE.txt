@@ -1,0 +1,17 @@
+HOW TO START ACRIS (Windows)
+
+1. Put this folder somewhere with a simple name, for example  C:\acris_app
+   (avoid spaces and brackets such as "acris_app_v6 (6)"; they break VS Code's Run button).
+
+2. EASIEST: double-click  run.bat
+
+   OR open Command Prompt / PowerShell in this folder and type:
+       python start.py
+
+3. Wait for "ACRIS is ready" (the first start trains the models: 2 to 5 minutes).
+   Open  http://127.0.0.1:8000   and log in as  admin / Admin@123
+
+Do NOT start the files inside the "backend" folder one by one; only start.py is meant to be run.
+
+VS Code: use File > Open Folder and choose THIS folder, then press F5 (or Run > Start Debugging).
+The Run button at the top right can fail on folder names with spaces or brackets; F5 and run.bat do not.

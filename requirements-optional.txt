@@ -1,0 +1,4 @@
+# Optional extras. ACRIS runs without them; install with:  python -m pip install -r requirements-optional.txt
+optuna>=3.5        # Bayesian hyper-parameter search (without it, random search is used)
+mlflow>=2.10       # experiment tracking page in the Data Scientist tab
+psycopg2-binary>=2.9   # only if you set ACRIS_DATABASE_URL to use PostgreSQL instead of SQLite

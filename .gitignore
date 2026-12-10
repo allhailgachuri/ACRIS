@@ -1,0 +1,16 @@
+__pycache__
+*.pyc
+backend/acris.db
+backend/.secret
+backend/*.pkl
+backend/mlflow.db
+backend/mlruns
+backend/backups/
+backend/models/
+backend/*.bak
+.env
+.env.*
+.venv/
+venv/
+*.log
+.pytest_cache/
