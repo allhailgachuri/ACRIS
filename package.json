@@ -1,0 +1,9 @@
+{
+  "private": true,
+  "scripts": {
+    "icons:build": "node scripts/build-icons.cjs"
+  },
+  "devDependencies": {
+    "lucide-static": "^1.89.0"
+  }
+}

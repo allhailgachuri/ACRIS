@@ -2,6 +2,8 @@
 
 ACRIS now opens on a responsive public landing page, then routes users to sign-in or account registration before the role-based workspace. The frontend remains plain JavaScript and is served by the FastAPI backend. See [improvements.md](improvements.md) for the prioritized upgrade and deployment plan for Saturday, December 12, 2026.
 
+The public and authenticated screens use the Organic Tech design system, a locally served Lucide SVG icon sprite, and shared mobile/tablet layouts. Icons do not require a third-party CDN at runtime. See **Frontend assets and responsive behavior** below for regenerating the sprite and the supported checks.
+
 ## Run it (3 steps)
 1. Open a terminal **in this folder** (the one containing `start.py`).
 2. Run: `python start.py`
@@ -39,6 +41,17 @@ Scoring with SRS tiers (PD < 5 / 15 / 30%), 0-1000 score, SHAP explanations and 
 
 ## Optional extras
 `python -m pip install -r requirements-optional.txt` adds Optuna (Bayesian tuning; random search is used without it), MLflow (experiment tracking page) and psycopg2 (PostgreSQL via `ACRIS_DATABASE_URL`).
+
+## Frontend assets and responsive behavior
+
+The FastAPI app serves `frontend/` and its `icons.svg` sprite from the same origin. UI icons come from Lucide (`lucide-static`, pinned in `package-lock.json`); the application references the local SVG sprite, so Node.js is not needed to run ACRIS. To regenerate the sprite after changing the icon list, install the locked development dependency and run:
+
+```sh
+npm ci
+npm run icons:build
+```
+
+The responsive layout supports narrow phones through desktop widths: navigation scrolls horizontally when needed, data tables remain readable in their own horizontal scrollers, dashboard grids collapse, and dialogs and notifications account for mobile viewport and safe-area insets. Touch inputs use a 16px minimum font size to avoid iOS focus zoom; keyboard focus and reduced-motion behavior are retained. Before an assessment, check the deployed service at phone, tablet, and desktop sizes and confirm on a physical phone as well as a browser.
 
 ## Tests
 `python -m pip install -r requirements-dev.txt` then `python -m pytest tests -q` (about a minute).

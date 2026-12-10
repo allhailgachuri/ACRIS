@@ -7,7 +7,7 @@
 
 ACRIS is a Python/FastAPI credit-risk prototype. FastAPI serves the plain-JavaScript frontend and the API from the same origin; the current UI includes underwriting, batch scoring, alerts, risk and model dashboards, compliance, and administration. The model estimates risk and exposes explanations, while a credit officer records the actual decision.
 
-The public entry experience has now been upgraded with an Organic Tech landing page, separate sign-in/registration flow, responsive feature previews, and a consistent moss, clay, cream, and charcoal design system across the existing workspace. The landing previews are explicitly marked illustrative; their values are not live service data. The existing Python and browser-JavaScript stack is intentionally retained rather than replaced with a new framework before the assessment.
+The public entry experience has an Organic Tech landing page, separate sign-in/registration flow, responsive feature previews, and a consistent moss, clay, cream, and charcoal design system across the existing workspace. This update adds a locally served Lucide icon sprite and a responsive pass across the public, authentication, and role-based screens. The landing previews are explicitly marked illustrative; their values are not live service data. The existing Python and browser-JavaScript stack is intentionally retained rather than replaced with a new framework before the assessment.
 
 ACRIS is still a prototype. Its public training data is not Kenyan lender data, the documented model uses 28 features, integrations are simulated, and it has not had a penetration test. The changes below target a safe, reliable demonstration, not production lending approval.
 
@@ -19,7 +19,7 @@ ACRIS is still a prototype. Its public training data is not Kenyan lender data, 
 | P0 | Run the automated API tests and a complete browser walkthrough on the deployed build | Catches auth, role, scoring, dashboard, and deployment regressions before assessment | Friday |
 | P0 | Create named assessor accounts, verify role access, and rotate the initial administrator password | Prevents use of shared/default credentials during the demonstration | Friday |
 | P0 | Keep real applicant and production lender data out of this prototype | The current dataset and model have not been validated for that use | Before any real use |
-| P1 | Test the landing, authentication, forms, tables, dialogs, and dashboards at phone, tablet, and desktop sizes | The public page is responsive, but every role screen and data-heavy state still needs real-device review | Friday |
+| P1 | Verify the landing, authentication, forms, tables, dialogs, and dashboards at phone, tablet, and desktop sizes | Responsive layouts and touch/safe-area behavior are implemented; rendered-browser and physical-device verification remains | Friday |
 | P1 | Add frontend interaction tests for routing and sample controls | Existing tests focus on backend/API behavior, not browser flows | After the assessment |
 | P1 | Add deployment automation, dependency pinning, and a staging environment | Makes future releases repeatable and easier to roll back | After the assessment |
 | P2 | Validate the model on representative, consented local data and document calibration/fairness limits | A public benchmark does not establish local or future performance | Before any pilot |
@@ -33,15 +33,18 @@ ACRIS is still a prototype. Its public training data is not Kenyan lender data, 
 - Added responsive sections for risk assessment, portfolio monitoring, human review, product principles, and the ACRIS workflow.
 - Added small, clearly labelled illustrative interactions rather than presenting mock values as live portfolio data.
 - Applied Preset A colors and typography to both the public pages and existing role-based screens; added reduced-motion handling, visible keyboard focus, touch-sized controls, and an accessible skip link.
+- Added a pinned Lucide static icon dependency and generated same-origin SVG sprite for the landing page, app navigation, authentication controls, warnings, risk factors, status feedback, and administration navigation. No icon CDN is needed at runtime.
+- Added cross-screen responsive behavior: horizontally scrollable role navigation and data tables, wrapping filters and actions, single-column dashboard grids, mobile-sized controls, safe-area-aware headers/dialogs/toasts, a stable mobile landing preview, and pointer-capability-gated hover styling.
 - Preserved the existing no-build JavaScript application and its API behavior.
 
 ### Before Saturday
 
 1. Walk through each role with realistic but non-sensitive demo records. Confirm that restricted navigation is hidden and direct API requests remain protected.
-2. Check 360 px mobile, tablet, and desktop widths. Specifically inspect the underwriting form, wide data tables, chart labels, dialogs, and alert filters.
+2. Verify 360 px mobile, tablet, and desktop widths in a browser. Specifically inspect the underwriting form, wide data tables, chart labels, dialogs, and alert filters; the CSS changes alone do not prove every rendered state fits.
 3. Check keyboard-only navigation, screen-reader labels, password visibility controls, contrast, and the reduced-motion preference.
 4. Confirm remote fonts and the Unsplash hero image load on the deployed host. The gradient overlay remains the visual fallback if the image is unavailable.
 5. Test registration-open and registration-closed states. Keep closed registration as the default for an assessor-only deployment.
+6. Confirm touch feedback, safe-area padding, software-keyboard resizing, and absence of sticky hover on a physical iOS or Android phone; browser emulation cannot verify these device behaviors.
 
 ### After the assessment
 

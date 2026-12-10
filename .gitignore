@@ -12,5 +12,6 @@ backend/*.bak
 .env.*
 .venv/
 venv/
+node_modules/
 *.log
 .pytest_cache/

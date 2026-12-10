@@ -8,6 +8,7 @@ let mode = "login", me = null, cfg = {};
 const S = { hPage: 0, batchText: "", batchName: "", lastRes: null, reviewId: null, forced: false, tab: "uw", dlgOk: null };
 const VIEWS = {};            // filled by dash.js: tab name -> loader
 const PAGE = 10;
+const icon = (name, className = "icon") => `<svg class="${className}" aria-hidden="true" focusable="false"><use href="/icons.svg#${name}"></use></svg>`;
 
 const LABEL = { LOW: "Low risk", MEDIUM: "Medium risk", HIGH: "High risk", VERY_HIGH: "Very high risk" };
 const ACTIONS = { LOW: "Approve", MEDIUM: "Conditional Approve", HIGH: "Manual Review", VERY_HIGH: "Decline" };
@@ -54,11 +55,14 @@ function toast(msg, kind = "ok") {
 }
 function initTheme() {
   const saved = localStorage.getItem("acris_theme");
-  document.documentElement.setAttribute("data-theme", saved || (matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light"));
+  const theme = saved || (matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light");
+  document.documentElement.setAttribute("data-theme", theme);
+  $("themeColor").content = theme === "dark" ? "#18211b" : "#f2f0e9";
 }
 function toggleTheme() {
   const next = document.documentElement.getAttribute("data-theme") === "dark" ? "light" : "dark";
   document.documentElement.setAttribute("data-theme", next);
+  $("themeColor").content = next === "dark" ? "#18211b" : "#f2f0e9";
   localStorage.setItem("acris_theme", next);
 }
 
@@ -109,7 +113,7 @@ function gdlg(title, body, ok, okLabel = "OK") {
 const PW_RULES = [["10+ characters", p => p.length >= 10], ["lowercase letter", p => /[a-z]/.test(p)], ["uppercase letter", p => /[A-Z]/.test(p)], ["number", p => /\d/.test(p)], ["symbol", p => /[^A-Za-z0-9]/.test(p)]];
 const pwScore = p => PW_RULES.filter(([, f]) => f(p)).length;
 function meter(bar, p) { const s = pwScore(p); bar.style.width = (s / 5 * 100) + "%"; bar.style.background = s < 3 ? "var(--VERY_HIGH)" : s < 5 ? "var(--MEDIUM)" : "var(--LOW)"; }
-function ruleList(el, p) { el.innerHTML = PW_RULES.map(([t, f]) => `<li class="${f(p) ? "ok" : ""}">${f(p) ? "✓" : "○"} ${t}</li>`).join(""); }
+function ruleList(el, p) { el.innerHTML = PW_RULES.map(([t, f]) => `<li class="${f(p) ? "ok" : ""}">${icon(f(p) ? "check" : "circle")}<span>${t}</span></li>`).join(""); }
 
 function setAuthMode(nextMode) {
   mode = nextMode;
@@ -204,6 +208,7 @@ function openPw(forced) {
   $("pwForced").classList.toggle("hide", !forced);
   $("pwCancel").classList.toggle("hide", !!forced);
   ["pwCur", "pwNew", "pwNew2"].forEach(i => { $(i).value = ""; $(i).type = "password"; });
+  $$("[data-eye]").forEach(b => { b.innerHTML = icon("eye"); b.setAttribute("aria-label", "Show password"); });
   $("pwErr").textContent = ""; meter($("pwBar"), ""); ruleList($("pwRules"), "");
   if (!$("pwDlg").open) $("pwDlg").showModal();
   $("pwCur").focus();
@@ -290,7 +295,7 @@ function gauge(score) {
 }
 function driversHtml(d) {
   const max = Math.max(...d.map(x => Math.abs(x.impact)), 0.001);
-  return d.map(x => `<div class="drv"><span>${esc(nice(x.feature))}</span><div class="drv-bar"><i class="${x.impact > 0 ? "up" : "down"}" style="width:${Math.abs(x.impact) / max * 100}%"></i></div><em>${x.impact > 0 ? "▲ raises" : "▼ lowers"}</em></div>`).join("");
+  return d.map(x => `<div class="drv"><span>${esc(nice(x.feature))}</span><div class="drv-bar"><i class="${x.impact > 0 ? "up" : "down"}" style="width:${Math.abs(x.impact) / max * 100}%"></i></div><em>${icon(x.impact > 0 ? "trending-up" : "trending-down")}${x.impact > 0 ? "Raises risk" : "Lowers risk"}</em></div>`).join("");
 }
 const listOr = (items, empty) => items.length ? `<ul>${items.map(x => `<li>${esc(x)}</li>`).join("")}</ul>` : `<p class="note">${empty}</p>`;
 
@@ -302,7 +307,7 @@ async function score(save) {
     const body = formBody();
     const r = await post("/predict?save=" + (save ? "true" : "false"), body);
     S.lastRes = { r, body };
-    const warn = r.warnings.map(w => `<div class="banner warn" role="status">⚠ ${esc(w)}</div>`).join("");
+    const warn = r.warnings.map(w => `<div class="banner warn" role="status">${icon("triangle-alert")}<span>${esc(w)}</span></div>`).join("");
     const src = r.data_sources.length ? `<details class="src"><summary>External data sources (simulated, not used by the model)</summary>${r.data_sources.map(s => `<p class="note"><b>${esc(s.provider)}</b>: ${Object.entries(s).filter(([k]) => !["source", "provider", "simulated", "used_by_model"].includes(k)).map(([k, v]) => `${esc(k.replace(/_/g, " "))}: ${esc(v ?? "n/a")}`).join(" · ")}</p>`).join("")}</details>` : "";
     $("res").innerHTML = `<div class="card-head"><h2>Risk assessment ${r.saved ? `<span class="note">#${r.id}</span>` : '<span class="pill">Simulation, not saved</span>'}</h2>
         <button class="ghost sm" id="printBtn">Print decision notice</button></div>${warn}
@@ -328,7 +333,7 @@ async function counterfactual() {
   try {
     const c = await post("/counterfactual", S.lastRes.body);
     el.innerHTML = c.suggestions.length ? `<div class="cf"><b>Counterfactual suggestions</b> <span class="note">(smallest changes that reach ${LABEL[c.target_tier]})</span>${c.suggestions.map(s =>
-      `<div class="cf-item"><ul>${s.changes.map(x => `<li>${esc(x)}</li>`).join("")}</ul><span class="note">→ PD ${pct(s.new_pd)} · score ${s.new_score} · ${tag(s.new_tier)}</span></div>`).join("")}</div>` : `<p class="note">${esc(c.note || "No suggestion available.")}</p>`;
+      `<div class="cf-item"><ul>${s.changes.map(x => `<li>${esc(x)}</li>`).join("")}</ul><span class="note">${icon("arrow-right")} PD ${pct(s.new_pd)} · score ${s.new_score} · ${tag(s.new_tier)}</span></div>`).join("")}</div>` : `<p class="note">${esc(c.note || "No suggestion available.")}</p>`;
   } catch (e) { el.innerHTML = `<p class="err">${esc(e.message)}</p>`; }
 }
 function printNotice(r) {
@@ -477,7 +482,12 @@ $("p").addEventListener("input", () => { if (mode === "register") { meter($("reg
 $("u").addEventListener("keydown", e => { if (e.key === "Enter") $("p").focus(); });
 $("themeToggle").addEventListener("click", toggleTheme);
 $$(".tab").forEach(b => b.addEventListener("click", () => showTab(b.dataset.tab)));
-$$("[data-eye]").forEach(b => b.addEventListener("click", () => { const i = $(b.dataset.eye); i.type = i.type === "password" ? "text" : "password"; b.textContent = i.type === "password" ? "Show" : "Hide"; }));
+$$("[data-eye]").forEach(b => b.addEventListener("click", () => {
+  const i = $(b.dataset.eye); i.type = i.type === "password" ? "text" : "password";
+  const showing = i.type === "text";
+  b.innerHTML = icon(showing ? "eye-off" : "eye");
+  b.setAttribute("aria-label", showing ? "Hide password" : "Show password");
+}));
 $$("[data-preset]").forEach(b => b.addEventListener("click", () => applyPreset(b.dataset.preset)));
 $("scoreBtn").addEventListener("click", guard($("scoreBtn"), () => score(true)));
 $("simBtn").addEventListener("click", guard($("simBtn"), () => score(false)));
@@ -514,7 +524,7 @@ $$(".review-days button").forEach(b => b.addEventListener("click", () => {
 }));
 $("reviewSave").addEventListener("click", () => {
   $("reviewStatus").textContent = "Review window saved · sample";
-  $("reviewSave").textContent = "Saved ✓";
+  $("reviewSave").innerHTML = `${icon("check")} Saved`;
 });
 let signalIndex = 0;
 $("signalNext").addEventListener("click", () => {
