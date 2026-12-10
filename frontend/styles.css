@@ -136,12 +136,9 @@ header::after {
 .logo-mark {
   display: flex; align-items: center; justify-content: center;
   width: 36px; height: 36px; border-radius: var(--radius-sm);
-  background: var(--grad-primary); background-size: 200% 200%;
-  animation: gradientShift 6s ease infinite; padding: 4px;
+  background: #f2f0e9; padding: 2px; overflow: hidden;
 }
-.logo-mark svg { filter: drop-shadow(0 1px 2px rgba(0,0,0,0.2)); }
-.logo-mark svg path { fill: rgba(255,255,255,0.2); stroke: rgba(255,255,255,0.9); }
-.logo-mark svg path:last-child { stroke: #fff; fill: none; }
+.logo-mark img { display: block; width: 100%; height: 100%; object-fit: contain; }
 
 header b {
   font-size: 18px; font-weight: 700; letter-spacing: -0.02em;
@@ -180,7 +177,8 @@ header small { color: var(--mut); font-size: 12px; font-weight: 400; margin-left
   pointer-events: none; animation: gradientShift 15s ease infinite; background-size: 200% 200%;
 }
 .auth-hero { text-align: center; margin-bottom: 32px; animation: fadeInUp 0.6s ease both; position: relative; z-index: 1; }
-.auth-hero-icon { margin-bottom: 16px; filter: drop-shadow(0 4px 12px rgba(59, 130, 246, 0.3)); }
+.auth-hero-icon { display: grid; place-items: center; width: 68px; height: 68px; margin: 0 auto 16px; overflow: hidden; border-radius: 20px; background: #f2f0e9; }
+.auth-hero-icon img { display: block; width: 100%; height: 100%; object-fit: contain; }
 .auth-hero-title {
   font-size: 28px; font-weight: 800; letter-spacing: -0.03em;
   background: var(--grad-primary); -webkit-background-clip: text;
@@ -612,9 +610,7 @@ header {
 }
 header::after { display: none; }
 header b { background: none; color: var(--pri); -webkit-text-fill-color: currentColor; font: 700 17px var(--font-display); letter-spacing: -.03em; }
-.logo-mark { background: var(--pri); border-radius: 12px; animation: none; }
-.logo-mark svg path { fill: none; stroke: #f2f0e9; }
-.logo-mark svg path:last-child { stroke: #f2f0e9; }
+.logo-mark { background: #f2f0e9; border-radius: 12px; }
 .theme-toggle { color: var(--ink-secondary); border-radius: 50%; transition: transform var(--transition-fast), background var(--transition-fast), color var(--transition-fast); }
 main#main { max-width: 1440px; margin: 30px auto; padding: 0 34px; }
 .card, .stat, dialog { border-radius: var(--radius-lg); }
@@ -705,7 +701,8 @@ footer:not(.landing-footer) { background: var(--glass-bg); border-top-color: var
 .landing-brand > span:last-child { display: grid; line-height: 1.2; }
 .landing-brand b { font: 700 15px var(--font-display); letter-spacing: -.04em; }
 .landing-brand small { margin-top: 3px; color: #777e77; font-size: 9px; letter-spacing: .045em; text-transform: uppercase; }
-.landing-mark { width: 38px; height: 38px; display: grid; place-items: center; border-radius: 50%; background: #2e4036; color: #f2f0e9; font: 500 14px var(--font-data); }
+.landing-mark { width: 38px; height: 38px; display: grid; place-items: center; overflow: hidden; border-radius: 50%; background: #f2f0e9; }
+.landing-mark img { display: block; width: 100%; height: 100%; object-fit: contain; }
 .landing-links, .landing-actions { display: flex; align-items: center; gap: 24px; }
 .landing-links a, .landing-signin { color: #49534b; font-size: 11px; text-decoration: none; }
 .landing-links a { transition: color 160ms ease, transform 160ms ease; }
@@ -831,7 +828,7 @@ footer:not(.landing-footer) { background: var(--glass-bg); border-top-color: var
 .landing-footer { display: flex; align-items: center; justify-content: space-between; gap: 18px; padding: 26px 5vw; background: #18211b; color: #f2f0e9; }
 .landing-footer .landing-brand { color: #f2f0e9; }
 .landing-footer .landing-brand small { color: #a3afa5; }
-.landing-footer .landing-mark { width: 34px; height: 34px; background: #354c3c; }
+.landing-footer .landing-mark { width: 34px; height: 34px; }
 .landing-footer p, .landing-footer > a:last-child { margin: 0; color: #a3afa5; font-size: 9px; }
 .landing-footer > a:last-child { text-decoration: none; transition: color 160ms ease, transform 160ms ease; }
 @keyframes previewReveal { from { opacity: 0; transform: translateY(12px) scale(.97); } to { opacity: 1; transform: translateY(0) scale(1); } }
@@ -956,8 +953,6 @@ main#main, main#main > section, .grid, .card, .card-head, .filters { min-width: 
 .header-right #who button .icon { width: 14px; height: 14px; }
 .stab .icon { width: 15px; height: 15px; margin-right: 5px; }
 .theme-toggle .icon { width: 18px; height: 18px; }
-.landing-mark .icon { width: 20px; height: 20px; }
-.auth-hero-icon .icon { color: var(--accent); }
 .landing-links a, .landing-signin, .hero-text-link, .manifesto-link, .landing-footer > a:last-child { min-height: 44px; display: inline-flex; align-items: center; }
 .landing-hero { min-height: max(100svh, 620px); }
 button { -webkit-touch-callout: none; }

@@ -51,7 +51,7 @@ async def lifespan(_):
     ops.run_retention()
     if os.environ.get("ACRIS_SCHEDULER", "1") == "1":
         ops.start_scheduler()
-    print(f"\nACRIS is ready: open http://127.0.0.1:{os.environ.get('ACRIS_PORT', '8000')}  (first login: admin / Admin@123)\n", flush=True)
+    print(f"\nACRIS is ready: open http://127.0.0.1:{os.environ.get('ACRIS_PORT', '8000')}  (sign in with the configured administrator account)\n", flush=True)
     yield
 
 

@@ -1,22 +1,105 @@
-# ACRIS v6: AI-Powered Credit Risk Intelligence System
+# ACRIS v6 — Credit Risk Intelligence System
 
-ACRIS now opens on a responsive public landing page, then routes users to sign-in or account registration before the role-based workspace. The frontend remains plain JavaScript and is served by the FastAPI backend. See [improvements.md](improvements.md) for the prioritized upgrade and deployment plan for Saturday, December 12, 2026.
+ACRIS is a credit-risk decision-support prototype that brings assessment,
+model explanations, portfolio monitoring, and human review into one workspace.
+It is designed to help authorized teams examine risk signals and record their
+reasoning; the model does not make the final lending decision.
 
-The public and authenticated screens use the Organic Tech design system, a locally served Lucide SVG icon sprite, and shared mobile/tablet layouts. Icons do not require a third-party CDN at runtime. See **Frontend assets and responsive behavior** below for regenerating the sprite and the supported checks.
+The public landing page is the first screen. Visitors can sign in or request an
+account, after which authenticated users see pages appropriate to their role.
+The interface uses the ACRIS logo, the Organic Tech design system, and a
+locally served Lucide SVG icon sprite. The frontend is responsive and built
+with plain JavaScript, HTML, and CSS rather than a separate JavaScript
+framework.
 
-## Run it (3 steps)
-1. Open a terminal **in this folder** (the one containing `start.py`).
-2. Run: `python start.py`
-   - Windows alternative: double-click `run.bat`.
-   - It installs any missing packages, picks a free port, and opens your browser.
-   - **First start only:** it trains the models (about 2 to 5 minutes; progress lines are shown). Add `--quick` for a smaller model in about a minute when you just want to try the app.
-3. Log in at http://127.0.0.1:8000 as `admin` / `Admin@123`, choose a new password, and you land on **New assessment**.
+## How the application is organized
 
-The landing page's **Create account** action follows the configured registration policy. Self-registration is closed by default; an administrator can enable it in Administration → Settings, or create role-based accounts directly.
+- **Frontend:** `frontend/` contains the public landing page, authentication
+  screens, shared workspace shell, role dashboards, styles, and local images
+  and icons.
+- **Backend:** `backend/` contains the FastAPI API, authentication and role
+  checks, scoring, explanations, audit/compliance tools, and scheduled
+  monitoring tasks.
+- **Storage and models:** SQLite is used by default. The database, encryption
+  secret, backups, and trained model files must be kept together and stored
+  durably when hosted.
+- **Training data:** `data/credit_risk_dataset.csv` is used for model training.
+  It is public benchmark data, not a local lender's validated applicant data.
+- **Deployment:** FastAPI serves both the frontend and API on the same origin.
+  Do not deploy only the frontend as a static site; the sign-in flow depends on
+  the API. Follow [deploy.md](deploy.md) for a beginner-friendly Render guide.
 
-Other options: `python start.py --demo` (also creates demo users and 60 sample assessments, first run only; password for demo users `Demo@Acris2026!`: `officer1`, `risk1`, `scientist1`, `compliance1`), `--port 8080`, `--no-browser`.
-`python start.py` works from any folder. VS Code's top-right Run button can fail on folder names with spaces or brackets (for example `acris_app_v6 (6)`): use `run.bat`, the terminal command, or open this folder in VS Code and press **F5**. See `START_HERE.txt`.
-To retrain from scratch (for example after `--quick`): stop the app and delete the `backend/models` folder.
+See [improvements.md](improvements.md) for the implementation summary,
+prioritized backlog, and operational limitations.
+
+## Run ACRIS locally
+
+1. Install Python 3.11 and open a terminal in the project folder (the folder
+   containing `start.py`).
+2. Start the application:
+
+   ```sh
+   python start.py
+   ```
+
+   On Windows, you can also double-click `run.bat`. The launcher installs
+   missing Python packages, selects a free local port, and opens the app in
+   your browser. To select a port yourself, use `python start.py --port 8080`;
+   use `--no-browser` to keep it from opening a browser automatically.
+3. On the first run, ACRIS initializes the database and trains its models.
+   This can take a few minutes; progress appears in the terminal. The
+   `--quick` option makes a smaller model for a faster local trial.
+4. Sign in with the local administrator account described in
+   [Administrator sign-in](#administrator-sign-in) and follow the password
+   change prompt.
+
+`python start.py` works from any folder. If VS Code's Run button has trouble
+with a folder name containing spaces or brackets, use the terminal command,
+`run.bat`, or open this folder in VS Code and press **F5**. See
+`START_HERE.txt` for another local setup walkthrough.
+
+### Administrator sign-in
+
+The initial username is `admin`. On a fresh local database, the application
+uses its local-only fallback password if `ACRIS_ADMIN_PASSWORD` is not set; it
+requires the administrator to change that password after signing in.
+
+For a hosted first sign-in, use:
+
+| Field | Value |
+|---|---|
+| Username | `admin` |
+| Password | The private value configured as `ACRIS_ADMIN_PASSWORD` in the hosting provider |
+
+Set `ACRIS_ADMIN_PASSWORD` to a unique password in the host's private
+environment/secrets settings **before the first startup**. The hosted password
+is intentionally not written in this public README or committed to the
+repository. Keep it in a password manager and change it at first sign-in. If
+the database already contains users, changing this environment variable does
+not change the existing admin password.
+
+Never use demo credentials or the local fallback password on a public service.
+Keep self-registration closed unless it is specifically needed, and create
+individual role-based accounts for assessors.
+
+## Try the demo
+
+For a local-only sample workspace, run:
+
+```sh
+python start.py --demo
+```
+
+This seeds demo users and sample assessments on first setup. Demo account
+credentials are intended only for a local demonstration; do not seed them into
+a public hosted service or use them with real data. For a clean local
+installation, stop the app and remove the `backend/acris.db`, `backend/.secret`,
+and `backend/models/` files. Deleting these files removes local users,
+assessments, and model artifacts.
+
+The landing page's **Create account** action follows the registration policy.
+Self-registration is closed by default. An administrator can create role-based
+accounts in Administration, or deliberately enable registration in settings.
 
 ## If training fails at start-up
 Copy the last lines of the error. The usual cause is mismatched library versions; this often fixes it: `python -m pip install -U scikit-learn imbalanced-learn xgboost lightgbm`, then run `python start.py` again. (Models that cannot be trained are skipped automatically; the app needs at least the logistic baseline and one tree model.)
@@ -44,7 +127,7 @@ Scoring with SRS tiers (PD < 5 / 15 / 30%), 0-1000 score, SHAP explanations and 
 
 ## Frontend assets and responsive behavior
 
-The FastAPI app serves `frontend/` and its `icons.svg` sprite from the same origin. UI icons come from Lucide (`lucide-static`, pinned in `package-lock.json`); the application references the local SVG sprite, so Node.js is not needed to run ACRIS. To regenerate the sprite after changing the icon list, install the locked development dependency and run:
+The supplied ACRIS mark is used throughout the public navigation, footer, authenticated workspace header, and browser favicon. The FastAPI app serves `frontend/`, `logo.png`, and its `icons.svg` sprite from the same origin. UI icons come from Lucide (`lucide-static`, pinned in `package-lock.json`); the application references the local SVG sprite, so Node.js is not needed to run ACRIS. To regenerate the sprite after changing the icon list, install the locked development dependency and run:
 
 ```sh
 npm ci
@@ -56,8 +139,30 @@ The responsive layout supports narrow phones through desktop widths: navigation 
 ## Tests
 `python -m pip install -r requirements-dev.txt` then `python -m pytest tests -q` (about a minute).
 
-## Settings (environment variables, all optional)
-`ACRIS_STRICT_RBAC`, `ACRIS_ADMIN_PASSWORD` (hosted first-admin bootstrap password; local default remains `Admin@123`), `ACRIS_SECRET`, `ACRIS_DATA_KEY`, `ACRIS_DATABASE_URL`, `ACRIS_RATE_LIMIT`, `ACRIS_SMTP_HOST/PORT/USER/PASSWORD/FROM`, `ACRIS_NIGHTLY_HOUR`, `ACRIS_OPEN_REGISTRATION=1`, `ACRIS_SSL_CERT` / `ACRIS_SSL_KEY`.
+## Configuration
+
+These settings are supplied as environment variables. Local development can
+use the built-in defaults; a hosted deployment should configure secrets and
+durable storage in the host's private settings. See [deploy.md](deploy.md) for
+the Render values and setup steps.
+
+| Variable | What it controls |
+|---|---|
+| `ACRIS_ADMIN_PASSWORD` | Password used only to create the first admin when the database has no users. Set it privately before first startup; changing it later does not reset an existing account. |
+| `ACRIS_SECRET` | Stable signing secret. When `ACRIS_DATA_KEY` is not set, ACRIS also derives its data-encryption key from this value. Keep it unchanged and backed up securely. |
+| `ACRIS_DATA_KEY` | Optional separate 32-byte hexadecimal key for encrypting stored applicant inputs. Keep it stable; changing it can make existing encrypted data unreadable. |
+| `ACRIS_DB` | SQLite database file location; by default it is `backend/acris.db`. Point it to durable storage when hosted. |
+| `ACRIS_MODEL_DIR` | Trained model artifact directory; by default it is `backend/models`. Persist this directory across hosted restarts. |
+| `ACRIS_BACKUP_DIR` | Backup directory; by default it is `backend/backups`. Store backups durably and test recovery procedures. |
+| `ACRIS_DATABASE_URL` | Optional PostgreSQL connection URL. Install `psycopg2-binary` from `requirements-optional.txt` when using PostgreSQL. |
+| `ACRIS_OPEN_REGISTRATION` | Set to `1` to allow self-registration. It is closed by default; create named accounts in Administration for an assessment. |
+| `ACRIS_STRICT_RBAC` | Set to `1` to limit the admin role to administration and require separate accounts for operational roles. |
+| `ACRIS_SCHEDULER` | Set to `1` to run scheduled monitoring jobs. Keep one app instance when enabled. |
+| `ACRIS_RATE_LIMIT` | General API request limit per time window. |
+| `ACRIS_SMTP_HOST`, `ACRIS_SMTP_PORT`, `ACRIS_SMTP_USER`, `ACRIS_SMTP_PASSWORD`, `ACRIS_SMTP_FROM` | Optional SMTP settings for email delivery, including password-reset messages. |
+| `ACRIS_NIGHTLY_HOUR` | Hour of day used by scheduled maintenance tasks. |
+| `ACRIS_HSTS` | Set to `1` when HTTPS is correctly configured in front of the service. |
+| `ACRIS_SSL_CERT`, `ACRIS_SSL_KEY` | Certificate and private-key paths for a directly TLS-terminated deployment; most hosted platforms terminate HTTPS themselves. |
 
 ## Known limitations
 Public dataset, not Kenyan lender data, 28 model inputs (the SRS asks for 50+); bureau and mobile-money connectors are simulated and not used by the model; the 100 ms target at 100 concurrent requests was not reached on a 1-CPU test machine; no penetration test; accessibility checked by an automated scanner only.
